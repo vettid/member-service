@@ -2,7 +2,7 @@ import * as cdk from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ALARMS, API_PORT, ERROR_THRESHOLD, EXPECTED_STOP_CODES, CLIENT_IP_HEADER, WEBHOOK_HEADERS, MemberServiceStack, MemberServiceStackProps, ORIGIN_HEADER, ORIGIN_SERIAL_HEADER, SERVICE_VAULT_API_PORT, TASK_CPU, TASK_MEMORY_MIB } from '../lib/member-service-stack';
+import { ALARMS, API_FORWARD_HEADERS, API_PORT, ERROR_THRESHOLD, EXPECTED_STOP_CODES, CLIENT_IP_HEADER, WEBHOOK_HEADERS, MemberServiceStack, MemberServiceStackProps, ORIGIN_HEADER, ORIGIN_SERIAL_HEADER, SERVICE_VAULT_API_PORT, TASK_CPU, TASK_MEMORY_MIB } from '../lib/member-service-stack';
 
 const DIGEST = 'sha256:' + 'a'.repeat(64);
 const base: MemberServiceStackProps = {
@@ -283,6 +283,9 @@ describe('API and site', () => {
     const policy = Object.values<any>(t.findResources('AWS::CloudFront::OriginRequestPolicy'))[0].Properties.OriginRequestPolicyConfig;
     const headers: string[] = policy.HeadersConfig.Headers;
     for (const h of [...WEBHOOK_HEADERS, 'Content-Type', CLIENT_IP_HEADER]) expect(headers).toContain(h);
+    // apiForwardHeaders replaces StaticSite's standard set: all of it is passed.
+    expect([...headers].sort()).toEqual(['Content-Type', 'X-VettID-CSRF', 'X-VettID-App', CLIENT_IP_HEADER, ...WEBHOOK_HEADERS].sort());
+    expect(API_FORWARD_HEADERS).toEqual(['Content-Type', 'X-VettID-CSRF', 'X-VettID-App', CLIENT_IP_HEADER]);
   });
 
   test('the site has its CSP (StaticSite) and a branded 404', () => {
