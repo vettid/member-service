@@ -54,6 +54,8 @@ export const ORIGIN_SERIAL_HEADER = 'X-Origin-Verify-Serial';
  * to /api/*, and without these every webhook is refused (401).
  */
 export const WEBHOOK_HEADERS = ['VettID-Signature', 'VettID-Event-Id'];
+/** The viewer headers StaticSite forwards to an API by default, which the site's API needs too. */
+export const API_FORWARD_HEADERS = ['Content-Type', 'X-VettID-CSRF', 'X-VettID-App', 'CloudFront-Viewer-Address'];
 
 /** The header CloudFront sets with the viewer's address (CLIENT_IP_HEADER). */
 export const CLIENT_IP_HEADER = 'CloudFront-Viewer-Address';
@@ -447,7 +449,7 @@ export class MemberServiceStack extends cdk.Stack {
         [ORIGIN_HEADER]: originSecret.secretValue.unsafeUnwrap(),
         ...(props.originSecretSerial ? { [ORIGIN_SERIAL_HEADER]: props.originSecretSerial } : {}),
       },
-      apiForwardHeaders: WEBHOOK_HEADERS,
+      apiForwardHeaders: [...API_FORWARD_HEADERS, ...WEBHOOK_HEADERS],
     });
 
     // ---- Alarms ---------------------------------------------------------------
