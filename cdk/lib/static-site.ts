@@ -382,6 +382,7 @@ function handler(event) {
         comment: `${props.hostName} /api/*`,
         cookieBehavior: cloudfront.OriginRequestCookieBehavior.all(),
         queryStringBehavior: cloudfront.OriginRequestQueryStringBehavior.all(),
+        // The standard set; member-service-stack.ts's API_FORWARD_HEADERS matches it.
         headerBehavior: cloudfront.OriginRequestHeaderBehavior.allowList(...(props.apiForwardHeaders ?? ['Content-Type', 'X-VettID-CSRF', 'X-VettID-App', 'CloudFront-Viewer-Address'])),
       });
       additionalBehaviors['/api/*'] = {

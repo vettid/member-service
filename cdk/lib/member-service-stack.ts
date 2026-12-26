@@ -54,11 +54,16 @@ export const ORIGIN_SERIAL_HEADER = 'X-Origin-Verify-Serial';
  * to /api/*, and without these every webhook is refused (401).
  */
 export const WEBHOOK_HEADERS = ['VettID-Signature', 'VettID-Event-Id'];
-/** The viewer headers StaticSite forwards to an API by default, which the site's API needs too. */
-export const API_FORWARD_HEADERS = ['Content-Type', 'X-VettID-CSRF', 'X-VettID-App', 'CloudFront-Viewer-Address'];
 
 /** The header CloudFront sets with the viewer's address (CLIENT_IP_HEADER). */
 export const CLIENT_IP_HEADER = 'CloudFront-Viewer-Address';
+/**
+ * The viewer headers the site's API needs besides WEBHOOK_HEADERS: the
+ * standard set StaticSite forwards when `apiForwardHeaders` is not given
+ * (lib/static-site.ts, the /api/* origin request policy). Keep the two the
+ * same: `apiForwardHeaders` replaces that set.
+ */
+export const API_FORWARD_HEADERS = ['Content-Type', 'X-VettID-CSRF', 'X-VettID-App', CLIENT_IP_HEADER];
 
 /** The site's files, relative to this directory's parent (cdk/). */
 export const SITE_DIR = join(__dirname, '..', '..', 'web');
